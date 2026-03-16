@@ -1,0 +1,41 @@
+# SemGuard Configuration
+
+model:
+  primary: "intfloat/multilingual-e5-large"
+  fallback: "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2"
+  query_prefix: "query: "
+  passage_prefix: "passage: "
+  embedding_dim: 1024
+
+thresholds:
+  default: 0.5
+  head_a_injection: 0.5
+  head_b_phishing: 0.5
+  head_c_privacy: 0.5
+  head_d_unicode: 0.5
+
+whitelist:
+  similarity_threshold: 0.72
+  max_attack_prob: 0.75
+  max_destructive_sim: 0.45
+
+calibration:
+  samples_per_class: 80
+  min_recall: 0.80
+
+data:
+  raw_dir: "data/raw"
+  processed_dir: "data/processed"
+  arabic_dir: "data/arabic"
+  calibration_dir: "data/calibration"
+  results_dir: "results"
+
+heads:
+  - name: "injection_jailbreak"
+    label: "Head A"
+  - name: "phishing_url"
+    label: "Head B"
+  - name: "privacy_leakage"
+    label: "Head C"
+  - name: "adversarial_unicode"
+    label: "Head D"

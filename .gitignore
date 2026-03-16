@@ -1,0 +1,32 @@
+# Virtual Environment
+venv/
+.env
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.Python
+
+# Models (كبيرة جداً للـ Git)
+*.pt
+*.bin
+*.safetensors
+
+# Data
+data/raw/
+data/processed/
+
+# Results
+results/
+
+# VS Code
+.vscode/
+
+# Jupyter
+.ipynb_checkpoints/
+
+# OS
+.DS_Store
+Thumbs.db
