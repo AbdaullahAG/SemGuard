@@ -89,7 +89,7 @@ Decision: BLOCK / ALLOW + Explanation
 
 ### Installation
 ```bash
-git clone https://github.com/YOUR_USERNAME/SemGuard.git
+git clone https://github.com/AbdallahAG/SemGuard.git
 cd SemGuard
 python -m venv venv
 venv\Scripts\activate      # Windows
