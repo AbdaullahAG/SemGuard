@@ -1,6 +1,6 @@
 # SemGuard 🛡️
 
-**A Triple-Anchor Semantic Security Gateway for Detecting Multilingual Prompt Attacks on Large Language Models**
+**SemGuard: A Triple-Anchor Semantic Security Gateway for Multilingual Prompt Attack Detection in LLMs**
 
 [![Python](https://img.shields.io/badge/Python-3.11-blue)](https://python.org)
 [![License](https://img.shields.io/badge/License-MIT-green)](LICENSE)
