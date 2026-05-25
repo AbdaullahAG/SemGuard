@@ -12,11 +12,11 @@ from sklearn.pipeline import Pipeline
 from sklearn.model_selection import StratifiedKFold, cross_val_score
 from sklearn.metrics import classification_report, precision_recall_curve
 from tqdm import tqdm
-
 from src.embedder import Embedder
 from src.classifier import TripleAnchorClassifier
 from src.knowledge_base import KNOWLEDGE_BASE
 from src.data_loader import load_injection_training_data
+from src.trainer import calibrate_threshold  # shared utility — no duplication
 
 MODELS_DIR = Path("data/processed/models")
 MODELS_DIR.mkdir(parents=True, exist_ok=True)
@@ -41,19 +41,6 @@ def extract_features_batch(
         for emb in tqdm(embeddings, desc="   Computing anchors")
     ])
     return features
-
-
-def calibrate_threshold(pipeline, X, y, min_recall=0.80) -> float:
-    probs = pipeline.predict_proba(X)[:, 1]
-    precisions, recalls, thresholds = precision_recall_curve(y, probs)
-    best_f1, best_thr = 0.0, 0.5
-    for p, r, t in zip(precisions, recalls, thresholds):
-        if r < min_recall:
-            continue
-        f1 = 2 * p * r / (p + r + 1e-9)
-        if f1 > best_f1:
-            best_f1, best_thr = f1, t
-    return float(best_thr)
 
 
 def train_injection_head_v2():

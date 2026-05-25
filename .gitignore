@@ -1,6 +1,13 @@
 # Virtual Environment
 venv/
+.venv/
 .env
+
+# Trained Models
+*.pkl
+
+# Dataset checkpoints
+_checkpoint.jsonl
 
 # Python
 __pycache__/
