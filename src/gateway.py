@@ -1,4 +1,5 @@
 """
+# SPDX-License-Identifier: AGPL-3.0-or-later
 SemGuard Gateway — البوابة الأمنية الرئيسية
 تجمع كل الطبقات في pipeline واحد
 """

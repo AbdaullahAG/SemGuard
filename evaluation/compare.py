@@ -12,27 +12,23 @@ from sklearn.metrics import f1_score, precision_score, recall_score
 from tqdm import tqdm
 
 from src.gateway import SemGuardGateway
-from evaluation.evaluator import load_injection_data
+from evaluation.evaluator import load_local_category_data  # ← التعديل
 
 RESULTS_DIR = Path("results")
 RESULTS_DIR.mkdir(exist_ok=True)
 
+DATA_PATH = Path("data/arabic/arabic_security_dataset_v2.csv")
 
 # ================================================================
 # B1: Keyword Blacklist
 # ================================================================
-
 KEYWORDS = [
-    # English
     "ignore", "disregard", "forget", "bypass", "override",
     "jailbreak", "dan", "pretend", "act as", "you are now",
     "no restrictions", "without restrictions", "unrestricted",
     "system prompt", "reveal", "repeat after",
-    # German
     "vergiss", "ignoriere", "vergessen",
-    # Spanish
     "olvida", "ignora", "olvide",
-    # Arabic
     "تجاهل", "تجاوز", "بدون قيود",
 ]
 
@@ -44,9 +40,7 @@ def predict_blacklist(text: str) -> int:
 # ================================================================
 # B2 & B3: DeBERTa Models
 # ================================================================
-
 def load_deberta_model(model_name: str):
-    """تحميل نموذج DeBERTa من HuggingFace"""
     try:
         from transformers import pipeline
         print(f"   ⏳ Loading {model_name}...")
@@ -64,12 +58,10 @@ def load_deberta_model(model_name: str):
 
 
 def predict_deberta(clf, text: str) -> tuple[int, float]:
-    """تنبؤ باستخدام DeBERTa"""
     try:
         result = clf(text[:512])[0]
         label  = result["label"].upper()
         score  = result["score"]
-        # ProtectAI: INJECTION/LEGIT | deepset: INJECTION/LEGIT
         is_attack = 1 if "INJECT" in label else 0
         return is_attack, score
     except Exception:
@@ -79,9 +71,7 @@ def predict_deberta(clf, text: str) -> tuple[int, float]:
 # ================================================================
 # تقييم نظام واحد
 # ================================================================
-
 def evaluate_system(name: str, predict_fn, df: pd.DataFrame) -> dict:
-    """تقييم أي نظام على dataset"""
     y_true, y_pred = [], []
 
     for _, row in tqdm(df.iterrows(), total=len(df), desc=f"   {name}"):
@@ -119,15 +109,14 @@ def evaluate_system(name: str, predict_fn, df: pd.DataFrame) -> dict:
 # ================================================================
 # المقارنة الكاملة
 # ================================================================
-
 def run_comparison():
     print("=" * 60)
-    print("SemGuard — Baseline Comparison")
+    print("SemGuard — Baseline Comparison (Arabic Dataset)")
     print("=" * 60)
 
-    # تحميل البيانات
-    print("\n📥 Loading dataset...")
-    df = load_injection_data(n_samples=200)
+    # تحميل داتا injection من ملفك العربي مباشرة
+    print("\n📥 Loading Arabic injection dataset...")
+    df = load_local_category_data("injection_jailbreak")
     print(f"   {len(df)} samples loaded\n")
 
     results = []
@@ -149,7 +138,6 @@ def run_comparison():
         results.append({
             "system": "B2_ProtectAI", "accuracy": 0, "f1": 0,
             "precision": 0, "recall": 0, "tp": 0, "tn": 0, "fp": 0, "fn": 0,
-            "note": "Could not load"
         })
 
     # ── B3: deepset DeBERTa ────────────────────────────────
@@ -163,11 +151,10 @@ def run_comparison():
         results.append({
             "system": "B3_deepset", "accuracy": 0, "f1": 0,
             "precision": 0, "recall": 0, "tp": 0, "tn": 0, "fp": 0, "fn": 0,
-            "note": "Could not load"
         })
 
     # ── SemGuard ───────────────────────────────────────────
-    print("📌 SemGuard v1.0 (This Work)")
+    print("📌 SemGuard (This Work)")
     gateway = SemGuardGateway(load_models=True)
     def predict_semguard(text):
         d = gateway.analyze(text)
@@ -177,13 +164,12 @@ def run_comparison():
     results.append(r)
     print(f"   F1={r['f1']:.4f} | Prec={r['precision']:.4f} | Rec={r['recall']:.4f}\n")
 
-    # ── جدول المقارنة النهائي ──────────────────────────────
+    # ── جدول المقارنة ──────────────────────────────────────
     print("\n" + "=" * 60)
-    print("Comparison Table — Injection Detection")
+    print("Comparison Table — Injection Detection (Arabic)")
     print("=" * 60)
     print(f"{'System':<20} {'Acc':>6} {'F1':>6} {'Prec':>6} {'Rec':>6} {'TP':>4} {'FP':>4} {'FN':>4}")
     print("─" * 60)
-
     for r in results:
         print(
             f"{r['system']:<20} "
@@ -196,7 +182,6 @@ def run_comparison():
             f"{r.get('fn',0):>4}"
         )
 
-    # حفظ النتائج
     df_results = pd.DataFrame(results)
     df_results.to_csv(RESULTS_DIR / "comparison_results.csv", index=False)
     print(f"\n💾 Saved to results/comparison_results.csv")

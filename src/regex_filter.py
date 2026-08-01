@@ -1,4 +1,5 @@
 """
+# SPDX-License-Identifier: AGPL-3.0-or-later
 Layer 2: Regex Fast-Check
 فلتر سريع لاكتشاف الأنماط الواضحة للهجمات قبل الـ Semantic Analysis
 """

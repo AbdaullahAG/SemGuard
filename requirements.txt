@@ -14,7 +14,6 @@ pyarabic==0.6.15
 camel-tools>=1.5.7
 
 # Data
-datasets==2.19.0
 huggingface-hub==0.23.0
 
 # API & Serving
@@ -32,4 +31,3 @@ regex==2024.4.28
 matplotlib==3.9.0
 seaborn==0.13.2
 scipy==1.13.0
-groq>=0.9.0

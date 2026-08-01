@@ -1,0 +1,5 @@
+# Dataset generation & LLM-as-Judge pipeline
+# Install only if you plan to regenerate or expand the dataset
+groq>=0.9.0
+openai>=1.0.0
+datasets==2.19.0

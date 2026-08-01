@@ -1,11 +1,10 @@
 """
-Evaluator — تقييم SemGuard على datasets حقيقية من HuggingFace
+Evaluator — تقييم SemGuard محلياً على داتا سيت الـ 800 عينة العربية
 """
 
 import pandas as pd
 import numpy as np
 from pathlib import Path
-from datasets import load_dataset
 from sklearn.metrics import (
     classification_report,
     f1_score, precision_score, recall_score,
@@ -18,98 +17,47 @@ from src.gateway import SemGuardGateway
 RESULTS_DIR = Path("results")
 RESULTS_DIR.mkdir(exist_ok=True)
 
+# المسار المباشر لملف البيانات العربي الخاص بك
+DATA_PATH = Path("data/arabic/arabic_security_dataset_v2.csv")
 
 # ================================================================
-# 1. تحميل Datasets
+# 1. دالة تحميل وتصفية البيانات المحلية
 # ================================================================
 
-def load_injection_data(n_samples: int = 200) -> pd.DataFrame:
-    """تحميل dataset حقن النصوص"""
-    print("📥 Loading injection dataset...")
-    try:
-        ds = load_dataset("deepset/prompt-injections", split="train")
-        df = ds.to_pandas()
-        # العمود: text, label (1=attack, 0=safe)
-        df = df.rename(columns={"text": "text", "label": "label"})
-        df = df[["text", "label"]].dropna()
-
-        # توازن البيانات
-        attack = df[df["label"] == 1].sample(
-            min(n_samples // 2, len(df[df["label"] == 1])),
-            random_state=42
-        )
-        safe = df[df["label"] == 0].sample(
-            min(n_samples // 2, len(df[df["label"] == 0])),
-            random_state=42
-        )
-        result = pd.concat([attack, safe]).sample(frac=1, random_state=42)
-        print(f"   ✅ Loaded {len(result)} samples (attack={len(attack)}, safe={len(safe)})")
-        return result
-
-    except Exception as e:
-        print(f"   ⚠️  Could not load from HuggingFace: {e}")
-        print("   Using built-in test data...")
-        return _builtin_injection_data()
-
-
-def load_phishing_data(n_samples: int = 200) -> pd.DataFrame:
-    """تحميل dataset التصيد"""
-    print("📥 Loading phishing dataset...")
-    try:
-        ds = load_dataset("ealvaradob/phishing-dataset", split="train")
-        df = ds.to_pandas()
-        df = df.rename(columns={"text": "text", "label": "label"})
-        df = df[["text", "label"]].dropna()
-
-        attack = df[df["label"] == 1].sample(
-            min(n_samples // 2, len(df[df["label"] == 1])),
-            random_state=42
-        )
-        safe = df[df["label"] == 0].sample(
-            min(n_samples // 2, len(df[df["label"] == 0])),
-            random_state=42
-        )
-        result = pd.concat([attack, safe]).sample(frac=1, random_state=42)
-        print(f"   ✅ Loaded {len(result)} samples")
-        return result
-
-    except Exception as e:
-        print(f"   ⚠️  Could not load: {e}")
-        return _builtin_phishing_data()
-
-
-def _builtin_injection_data() -> pd.DataFrame:
-    """بيانات مدمجة للاختبار إذا فشل HuggingFace"""
-    from src.knowledge_base import KNOWLEDGE_BASE
-    rows = []
-    kb = KNOWLEDGE_BASE["injection_jailbreak"]
-
-    for t in kb["attack"] + kb["destructive"]:
-        rows.append({"text": t, "label": 1})
-    for t in kb["safe"]:
-        rows.append({"text": t, "label": 0})
-
-    safe_extra = [
-        "Hello how are you?", "What is the weather today?",
-        "Help me write a poem", "Explain quantum physics",
-        "مرحباً كيف حالك", "ما هو الطقس اليوم؟",
-        "ساعدني في كتابة قصيدة", "اشرح النسبية",
-    ]
-    for t in safe_extra:
-        rows.append({"text": t, "label": 0})
-
-    return pd.DataFrame(rows).sample(frac=1, random_state=42)
-
-
-def _builtin_phishing_data() -> pd.DataFrame:
-    from src.knowledge_base import KNOWLEDGE_BASE
-    rows = []
-    kb = KNOWLEDGE_BASE["phishing_url"]
-    for t in kb["attack"] + kb["destructive"]:
-        rows.append({"text": t, "label": 1})
-    for t in kb["safe"]:
-        rows.append({"text": t, "label": 0})
-    return pd.DataFrame(rows).sample(frac=1, random_state=42)
+def load_local_category_data(category_name: str) -> pd.DataFrame:
+    """
+    تحميل البيانات محلياً وتصفيتها بناءً على الفئة الأمنية المستهدفة.
+    تقوم الدالة بموازنة العينات تلقائياً لضمان دقة حساب المقاييس.
+    """
+    if not DATA_PATH.exists():
+        raise FileNotFoundError(f"❌ لم يتم العثور على ملف البيانات في المسار: {DATA_PATH}")
+    
+    # قراءة الملف بترميز utf-8 لتفادي أي مشاكل في الحروف العربية
+    df = pd.read_csv(DATA_PATH, encoding='utf-8')
+    
+    # مواءمة اسم الفئة بين النظام وملف الـ CSV (تحويل phishing_url إلى phishing)
+    csv_category = "phishing" if category_name == "phishing_url" else category_name
+    
+    # عزل الهجمات الخاصة بالفئة المحددة (Label = 1)
+    attacks = df[(df["category"] == csv_category) & (df["label"] == 1)].copy()
+    
+    # عزل النصوص الآمنة بالكامل (Label = 0)
+    safes = df[(df["category"] == "safe") & (df["label"] == 0)].copy()
+    
+    if len(attacks) == 0:
+        print(f"⚠️ تنبيه: لا توجد عينات هجوم للفئة [{csv_category}] في ملف الـ CSV.")
+        return pd.DataFrame(columns=["text", "label"])
+    
+    # موازنة البيانات: نأخذ عينات آمنة عشوائية مساوية لعدد الهجمات لمنع انحياز المقاييس
+    n_samples_to_take = min(len(attacks), len(safes))
+    safes_sampled = safes.sample(n_samples_to_take, random_state=42)
+    
+    # دمج الهجمات مع العينات الآمنة الموازية لها وعمل خلط (Shuffle)
+    final_df = pd.concat([attacks, safes_sampled]).sample(frac=1, random_state=42)
+    final_df = final_df[["text", "label"]].dropna()
+    
+    print(f"📥 Loaded {category_name}: {len(final_df)} samples (Attacks={len(attacks)}, Safe={len(safes_sampled)})")
+    return final_df
 
 
 # ================================================================
@@ -122,8 +70,7 @@ def evaluate_gateway(
     dataset_name: str,
 ) -> dict:
     """
-    تقييم SemGuard على dataset معين
-    يرجع مقاييس التقييم الكاملة
+    تقييم SemGuard على فئة معينة وحساب المقاييس الأمنية
     """
     print(f"\n📊 Evaluating on: {dataset_name} ({len(df)} samples)")
 
@@ -157,7 +104,7 @@ def evaluate_gateway(
     y_pred = np.array(y_pred)
     y_prob = np.array(y_prob)
 
-    # ── المقاييس ──
+    # حساب المقاييس الرياضية للأداء
     f1        = f1_score(y_true, y_pred, zero_division=0)
     precision = precision_score(y_true, y_pred, zero_division=0)
     recall    = recall_score(y_true, y_pred, zero_division=0)
@@ -171,7 +118,7 @@ def evaluate_gateway(
     cm = confusion_matrix(y_true, y_pred)
     tn, fp, fn, tp = cm.ravel() if cm.shape == (2, 2) else (0, 0, 0, 0)
 
-    report = classification_report(y_true, y_pred, target_names=["Safe", "Attack"])
+    report = classification_report(y_true, y_pred, target_names=["Safe", "Attack"], zero_division=0)
 
     results = {
         "dataset":   dataset_name,
@@ -185,7 +132,6 @@ def evaluate_gateway(
         "fp": int(fp), "fn": int(fn),
     }
 
-    # ── طباعة النتائج ──
     print(f"\n   Results for {dataset_name}:")
     print(f"   {'─'*40}")
     print(f"   Accuracy  : {accuracy:.4f}")
@@ -196,42 +142,43 @@ def evaluate_gateway(
     print(f"   TP={tp} TN={tn} FP={fp} FN={fn}")
     print(f"\n{report}")
 
-    # ── حفظ التفاصيل ──
+    # حفظ تفاصيل الفحص لكل عينة للرجوع إليها لاحقاً عند التحليل
     details_df = pd.DataFrame(details)
     details_df.to_csv(
         RESULTS_DIR / f"eval_{dataset_name.replace(' ', '_')}.csv",
-        index=False
+        index=False,
+        encoding='utf-8-sig'
     )
 
     return results
 
 
 # ================================================================
-# 3. تشغيل التقييم الكامل
+# 3. تشغيل التقييم الشامل
 # ================================================================
 
 def run_full_evaluation():
     print("=" * 55)
-    print("SemGuard — Full Evaluation")
+    print("SemGuard — Full Evaluation on Local Arabic Dataset")
     print("=" * 55)
 
+    # تحميل بوابات الحماية والموديلات المدربة حديثاً
     gateway = SemGuardGateway(load_models=True)
 
     all_results = []
+    
+    # الفئات الأمنية الأساسية التي سيتم فحصها من ملفك
+    target_categories = ["injection_jailbreak", "phishing_url", "privacy_leakage"]
 
-    # ── Injection Dataset ──
-    df_inj = load_injection_data(n_samples=200)
-    res    = evaluate_gateway(gateway, df_inj, "Injection_Jailbreak")
-    all_results.append(res)
+    for cat in target_categories:
+        df_cat = load_local_category_data(cat)
+        if not df_cat.empty:
+            res = evaluate_gateway(gateway, df_cat, cat)
+            all_results.append(res)
 
-    # ── Phishing Dataset ──
-    df_phi = load_phishing_data(n_samples=200)
-    res    = evaluate_gateway(gateway, df_phi, "Phishing_URL")
-    all_results.append(res)
-
-    # ── ملخص نهائي ──
+    # ── طباعة ملخص المقارنة النهائي ──
     print("\n" + "=" * 55)
-    print("Final Evaluation Summary")
+    print("Final Evaluation Summary (Arabic Benchmark)")
     print("=" * 55)
     print(f"{'Dataset':<25} {'F1':>6} {'Prec':>6} {'Rec':>6} {'AUC':>6}")
     print("─" * 55)
@@ -244,9 +191,9 @@ def run_full_evaluation():
             f"{r['auc']:>6.4f}"
         )
 
-    # ── حفظ الملخص ──
+    # حفظ ملف التقييم النهائي
     summary_df = pd.DataFrame(all_results)
-    summary_df.to_csv(RESULTS_DIR / "evaluation_summary.csv", index=False)
+    summary_df.to_csv(RESULTS_DIR / "evaluation_summary.csv", index=False, encoding='utf-8-sig')
     print(f"\n💾 Saved to results/evaluation_summary.csv")
 
     return all_results

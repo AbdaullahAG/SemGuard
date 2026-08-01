@@ -1,7 +1,9 @@
 """
 Trainer v2 — تدريب على dataset حقيقي من HuggingFace
 """
-
+# LEGACY / ARCHIVED — not used by any active pipeline.
+# The live trainer is src/trainer.py (called by dataset_pipeline/retrain_on_new_data.py).
+# Kept here for reference only.
 import numpy as np
 import pandas as pd
 import joblib

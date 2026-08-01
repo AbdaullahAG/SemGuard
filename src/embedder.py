@@ -1,4 +1,5 @@
 """
+# SPDX-License-Identifier: AGPL-3.0-or-later
 Embedder — Multilingual Semantic Embeddings
 استخراج التمثيلات الدلالية باستخدام multilingual-e5-large
 """

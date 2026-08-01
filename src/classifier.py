@@ -1,4 +1,5 @@
 """
+# SPDX-License-Identifier: AGPL-3.0-or-later
 Multi-Head Triple-Anchor Semantic Classifier
 المصنف الدلالي متعدد الرؤوس
 """

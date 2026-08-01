@@ -1,4 +1,5 @@
 """
+# SPDX-License-Identifier: AGPL-3.0-or-later
 Layer 1: Unicode Normalization + PII Masking
 تنظيف النص وإزالة تشويه Unicode واكتشاف البيانات الحساسة
 """

@@ -1,4 +1,5 @@
 """
+# SPDX-License-Identifier: AGPL-3.0-or-later
 Knowledge Base — Triple-Anchor Semantic Patterns
 قاعدة المعرفة: ثلاثة أقطاب دلالية لكل Head
 """

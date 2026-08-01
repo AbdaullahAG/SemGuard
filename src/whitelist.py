@@ -1,4 +1,5 @@
 """
+# SPDX-License-Identifier: AGPL-3.0-or-later
 Layer 4: Semantic Whitelist
 تمييز الاستفسارات التعليمية عن الهجمات الحقيقية
 """
