@@ -1,0 +1,33 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite both the software and the accompanying paper as below."
+title: "SemGuard: A Triple-Anchor Semantic Security Gateway for Multilingual Prompt Attack Detection in Large Language Models"
+type: software
+authors:
+  - family-names: "Abughallous"
+    given-names: "Abdullah M."
+    orcid: "https://orcid.org/0009-0001-9492-4735"
+    affiliation: "World Islamic Sciences and Education University"
+repository-code: "https://github.com/AbdaullahAG/SemGuard"
+license: AGPL-3.0
+version: 2.0.0
+date-released: "2026-08-01"
+keywords:
+  - LLM Security
+  - Prompt Injection
+  - Jailbreak Detection
+  - Arabic NLP
+  - Semantic Security
+  - Explainable AI
+  - Triple-Anchor
+  - LLM-as-Judge
+preferred-citation:
+  type: conference-paper
+  title: "SemGuard: A Triple-Anchor Semantic Security Gateway for Multilingual Prompt Attack Detection in Large Language Models"
+  authors:
+    - family-names: "Abughallous"
+      given-names: "Abdullah M."
+    - family-names: "Abufakher"
+      given-names: "Somia"
+  conference:
+    name: "IEEE AEECT 2026"
+  year: 2026
