@@ -259,12 +259,6 @@ If you use the code or dataset specifically, please also cite this repository �
 
 ---
 
-## 🙏 Acknowledgment
-
-Supervised by **Dr. Somia Abufakher**, Department of Information Systems and Networks, World Islamic Sciences and Education University, Amman, Jordan.
-
----
-
 ## 📄 License
 
 Licensed under **AGPLv3** — see [LICENSE](LICENSE) for details. Any network-deployed derivative of this project must make its modified source code available to its users.
