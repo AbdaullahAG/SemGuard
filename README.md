@@ -249,7 +249,7 @@ If you use this work, please cite the paper:
   title     = {SemGuard: A Triple-Anchor Semantic Security Gateway 
                for Multilingual Prompt Attack Detection in 
                Large Language Models},
-  author    = {Abughallous, Abdullah M. and Abufakher, Somia},
+  author    = {Abughallous, Abdallah M. and Abufakher, Somia},
   booktitle = {IEEE AEECT},
   year      = {2026}
 }
