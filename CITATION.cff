@@ -4,7 +4,7 @@ title: "SemGuard: A Triple-Anchor Semantic Security Gateway for Multilingual Pro
 type: software
 authors:
   - family-names: "Abughallous"
-    given-names: "Abdullah M."
+    given-names: "Abdallah M."
     orcid: "https://orcid.org/0009-0001-9492-4735"
     affiliation: "World Islamic Sciences and Education University"
 repository-code: "https://github.com/AbdaullahAG/SemGuard"
@@ -25,7 +25,7 @@ preferred-citation:
   title: "SemGuard: A Triple-Anchor Semantic Security Gateway for Multilingual Prompt Attack Detection in Large Language Models"
   authors:
     - family-names: "Abughallous"
-      given-names: "Abdullah M."
+      given-names: "Abdallah M."
     - family-names: "Abufakher"
       given-names: "Somia"
   conference:
